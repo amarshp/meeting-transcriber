@@ -7,6 +7,11 @@ For production use, consider pyannoteAI (https://www.pyannote.ai/)
 which offers faster and more accurate diarization.
 """
 
+import warnings
+# Suppress torchcodec warnings (non-critical, related to optional FFmpeg support)
+warnings.filterwarnings('ignore', message='.*torchcodec.*')
+warnings.filterwarnings('ignore', message='.*libtorchcodec.*')
+
 from pyannote.audio import Pipeline
 from typing import List, Dict, Tuple, Optional
 import os

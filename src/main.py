@@ -5,11 +5,16 @@ Coordinates all components and manages the recording workflow.
 
 import os
 import sys
+import warnings
 import yaml
 import time
 import tempfile
 from datetime import datetime
 from enum import Enum
+
+# Suppress noisy warnings that don't affect functionality
+warnings.filterwarnings('ignore', message='.*torchcodec.*')
+warnings.filterwarnings('ignore', message='.*libtorchcodec.*')
 
 from audio_capture import AudioCapture
 from transcription import TranscriptionEngine
