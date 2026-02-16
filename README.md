@@ -4,14 +4,13 @@
 [![Python 3.8+](https://img.shields.io/badge/python-3.8+-blue.svg)](https://www.python.org/downloads/)
 [![Windows](https://img.shields.io/badge/platform-Windows-blue.svg)](https://www.microsoft.com/windows)
 
-A local, privacy-focused meeting transcription tool with real-time speech-to-text and speaker diarization. Perfect for transcribing Microsoft Teams, Zoom, or any other meeting audio on Windows.
+A local, privacy-focused meeting completely free transcription tool with real-time speech-to-text and speaker diarization. Perfect for transcribing Microsoft Teams, Zoom, or any other meeting audio, or any audio including youtube on Windows.
 
 ## ✨ Features
 
 - 🎯 **System Audio Capture**: Records directly from Windows system output (no meeting bots required)
 - ⚡ **Real-Time Transcription**: Near real-time speech-to-text using faster-whisper
 - 👥 **Speaker Diarization**: Automatic speaker separation using pyannote.audio
-- ⌨️ **Global Hotkeys**: Start/stop recording with keyboard shortcuts
 - 🎨 **Interactive CLI**: Review speaker samples and map to real names
 - 📝 **Formatted Output**: Save transcripts as Markdown with timestamps
 - 🔒 **100% Local**: Everything runs on your machine - complete privacy
