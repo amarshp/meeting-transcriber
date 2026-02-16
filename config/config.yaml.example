@@ -1,0 +1,35 @@
+# Meeting Transcriber Configuration
+# Copy this file to config.yaml and customize for your setup
+
+# Keyboard Shortcuts
+hotkeys:
+  start: "ctrl+shift+f9"
+  stop: "ctrl+shift+f10"
+
+# Whisper Settings
+whisper:
+  model: "base.en"  # Options: tiny.en, base.en, small.en, medium.en, large
+  device: "cpu"     # "cpu" for CPU-only, "cuda" for GPU acceleration
+  compute_type: "int8"  # "int8" for CPU, "float16" for GPU
+  beam_size: 1      # Lower = faster, higher = more accurate (1-5)
+
+# Diarization Settings (Speaker Identification)
+diarization:
+  enabled: true
+  hf_token: ""  # HuggingFace token - get from https://huggingface.co/settings/tokens
+                # Or set via environment variable: HF_TOKEN
+  min_speakers: 1
+  max_speakers: 10
+
+# Audio Settings
+audio:
+  sample_rate: 16000
+  chunk_duration: 5  # seconds per transcription chunk
+  overlap: 1  # seconds of overlap for context
+  # device_index: 1  # Uncomment to use specific audio device (see available devices on startup)
+
+# Output Settings
+output:
+  format: "markdown"  # "markdown" or "txt"
+  include_timestamps: true
+  base_directory: "transcripts"

@@ -1,0 +1,22 @@
+# Core transcription and diarization
+faster-whisper>=1.0.0
+pyannote.audio>=3.1.0
+
+# Audio capture
+PyAudio>=0.2.14
+
+# Keyboard shortcuts
+keyboard>=0.13.5
+
+# CLI interface
+prompt-toolkit>=3.0.0
+
+# Deep learning
+torch>=2.0.0
+torchaudio>=2.0.0
+
+# Configuration
+PyYAML>=6.0
+
+# Utilities
+numpy>=1.24.0

@@ -1,0 +1,54 @@
+[project]
+name = "meeting-transcriber"
+version = "1.0.0"
+description = "Local meeting transcription with speaker diarization"
+readme = "README.md"
+requires-python = ">=3.8"
+license = {text = "MIT"}
+authors = [
+    {name = "Meeting Transcriber Team"}
+]
+keywords = ["transcription", "speech-to-text", "whisper", "diarization", "meetings"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: End Users/Desktop",
+    "Topic :: Multimedia :: Sound/Audio :: Speech",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Operating System :: Microsoft :: Windows",
+]
+
+dependencies = [
+    "faster-whisper>=1.0.0",
+    "pyannote.audio>=3.1.0",
+    "PyAudio>=0.2.14",
+    "keyboard>=0.13.5",
+    "prompt-toolkit>=3.0.0",
+    "torch>=2.0.0",
+    "torchaudio>=2.0.0",
+    "PyYAML>=6.0",
+    "numpy>=1.24.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/yourusername/meeting-transcriber"
+Documentation = "https://github.com/yourusername/meeting-transcriber/blob/main/README.md"
+Repository = "https://github.com/yourusername/meeting-transcriber"
+Issues = "https://github.com/yourusername/meeting-transcriber/issues"
+
+[project.scripts]
+meeting-transcriber = "src.main:main"
+
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.uv]
+dev-dependencies = []
+
+[tool.setuptools]
+packages = ["src"]
