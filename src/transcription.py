@@ -49,6 +49,7 @@ class TranscriptionEngine:
         self.beam_size = beam_size
 
         self.model = None
+        self._initialized = False
         self.sample_rate = 16000
 
         # Threading components
@@ -65,12 +66,14 @@ class TranscriptionEngine:
         self.time_offset = 0.0
 
     def initialize(self) -> bool:
-        """
-        Load Whisper model. This may take a few seconds on first run.
+        """Load Whisper model. This may take a few seconds on first run.
 
         Returns:
             True if successful, False otherwise
         """
+        if self._initialized:
+            return True
+            
         print(f"Loading Whisper model '{self.model_size}' on {self.device}...")
 
         try:
@@ -79,6 +82,7 @@ class TranscriptionEngine:
                 device=self.device,
                 compute_type=self.compute_type
             )
+            self._initialized = True
             print("Whisper model loaded successfully")
             return True
 

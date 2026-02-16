@@ -13,7 +13,8 @@ from enum import Enum
 
 from audio_capture import AudioCapture
 from transcription import TranscriptionEngine
-from diarization import DiarizationEngine
+# Lazy import for diarization to speed up startup
+# from diarization import DiarizationEngine
 from hotkey_handler import HotkeyHandler
 from post_processor import PostProcessor
 from file_manager import FileManager
@@ -126,8 +127,8 @@ class MeetingTranscriber:
             return False
         print("✓ Audio capture ready")
 
-        # Initialize transcription engine
-        print("\n[2/5] Initializing transcription engine...")
+        # Defer transcription engine initialization to save startup time
+        print("\n[2/5] Transcription engine configured...")
         whisper_config = self.config.get('whisper', {})
         self.transcription_engine = TranscriptionEngine(
             model_size=whisper_config.get('model', 'base.en'),
@@ -135,26 +136,21 @@ class MeetingTranscriber:
             compute_type=whisper_config.get('compute_type', 'float16'),
             beam_size=whisper_config.get('beam_size', 1)
         )
+        # Model will be loaded on first recording
+        print("✓ Whisper model will load on first recording")
 
-        if not self.transcription_engine.initialize():
-            print("❌ Failed to initialize transcription engine")
-            return False
-        print("✓ Transcription engine ready")
-
-        # Initialize diarization engine
+        # Defer diarization initialization to save startup time
         diarization_config = self.config.get('diarization', {})
         if diarization_config.get('enabled', True):
-            print("\n[3/5] Initializing diarization engine...")
+            print("\n[3/5] Diarization configured (will load when needed)...")
             hf_token = diarization_config.get('hf_token') or os.environ.get('HF_TOKEN')
-            self.diarization_engine = DiarizationEngine(hf_token=hf_token)
-
-            if not self.diarization_engine.initialize():
-                print("⚠ Diarization unavailable (will use 'Speaker' labels)")
-                self.diarization_engine = None
-            else:
-                print("✓ Diarization engine ready")
+            # Store config but don't initialize yet
+            self._diarization_config = {'enabled': True, 'hf_token': hf_token}
+            self.diarization_engine = None
+            print("✓ Speaker diarization will load after recording")
         else:
             print("\n[3/5] Diarization disabled in config")
+            self._diarization_config = {'enabled': False}
             self.diarization_engine = None
 
         # Initialize hotkey handler (optional - not needed for Enter-to-stop mode)
@@ -200,6 +196,15 @@ class MeetingTranscriber:
 
         self.state = State.RECORDING
         self.recording_start_time = time.time()
+
+        # Lazy load transcription engine on first use
+        if not hasattr(self.transcription_engine, '_initialized') or not self.transcription_engine._initialized:
+            print("Loading Whisper model (first time only)...")
+            if not self.transcription_engine.initialize():
+                print("❌ Failed to initialize transcription engine")
+                self.state = State.IDLE
+                return
+            print("✓ Whisper model loaded")
 
         # Start audio capture
         if not self.audio_capture.start_recording():
@@ -274,16 +279,31 @@ class MeetingTranscriber:
         transcript_segments = self.transcription_engine.get_all_segments()
         print(f"\n✓ Transcribed {len(transcript_segments)} segments")
 
-        # Perform diarization
+        # Perform diarization (lazy load if enabled)
         speaker_segments = []
-        if self.diarization_engine:
-            print("\nPerforming speaker diarization (this may take a minute)...")
-            diarization_config = self.config.get('diarization', {})
-            speaker_segments = self.diarization_engine.diarize_audio(
-                self.temp_audio_file,
-                min_speakers=diarization_config.get('min_speakers', 1),
-                max_speakers=diarization_config.get('max_speakers', 10)
-            )
+        if self._diarization_config.get('enabled', False):
+            # Lazy import and initialize diarization
+            if self.diarization_engine is None:
+                print("\nLoading speaker diarization model...")
+                try:
+                    from diarization import DiarizationEngine
+                    hf_token = self._diarization_config.get('hf_token')
+                    self.diarization_engine = DiarizationEngine(hf_token=hf_token)
+                    if not self.diarization_engine.initialize():
+                        print("⚠ Diarization unavailable (will use 'Speaker' labels)")
+                        self.diarization_engine = None
+                except Exception as e:
+                    print(f"⚠ Failed to load diarization: {e}")
+                    self.diarization_engine = None
+            
+            if self.diarization_engine:
+                print("Performing speaker diarization (this may take a minute)...")
+                diarization_config = self.config.get('diarization', {})
+                speaker_segments = self.diarization_engine.diarize_audio(
+                    self.temp_audio_file,
+                    min_speakers=diarization_config.get('min_speakers', 1),
+                    max_speakers=diarization_config.get('max_speakers', 10)
+                )
 
         # Merge transcript with diarization
         if self.diarization_engine:

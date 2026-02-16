@@ -14,8 +14,10 @@ whisper:
   beam_size: 1      # Lower = faster, higher = more accurate (1-5)
 
 # Diarization Settings (Speaker Identification)
+# Note: Diarization is disabled by default for faster startup
+# Enable it after verifying HuggingFace token is set
 diarization:
-  enabled: true
+  enabled: false  # Change to true once you have HF_TOKEN configured
   hf_token: ""  # HuggingFace token - get from https://huggingface.co/settings/tokens
                 # Or set via environment variable: HF_TOKEN
   min_speakers: 1
